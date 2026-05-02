@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Analytics Dashboard Web App" />
+  <title>Analytics Dashboard | Lcore</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">OP</div>
+        <div class="brand-copy">
+          <strong>Lcore</strong>
+          <span>Analytics Suite</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="reports" type="button">
+          <span>Reports</span>
+        </button>
+        <button class="nav-item" data-view="analytics" type="button">
+          <span>Analytics</span>
+        </button>
+        <button class="nav-item" data-view="settings" type="button">
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <small>Workspace: North Region</small>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="menuToggle" aria-label="Toggle menu" type="button">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <label class="search-wrap" for="searchInput">
+            <input id="searchInput" type="search" placeholder="Search month, category, or segment" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="topbar-right">
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+            Toggle Theme
+          </button>
+
+          <div class="profile-pill" id="profileButton" role="button" tabindex="0" aria-label="Profile menu">
+            <div class="avatar">NA</div>
+            <div>
+              <strong>Nikhil Admin</strong>
+              <small>Product Lead</small>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="content-hero" id="contentHero">
+          <div>
+            <h1>Performance Command Center</h1>
+            <p>Track growth, compare segments, and export filtered insights instantly.</p>
+          </div>
+          <div class="hero-meta">
+            <span class="status-pill" id="lastUpdated">Waiting for data...</span>
+            <span class="shortcut-pill">Shortcuts: / Search, D Theme, E Export, R Reset</span>
+          </div>
+        </section>
+
+        <section class="filters" id="filtersSection" aria-label="Dashboard Filters">
+          <div class="filter-group">
+            <label for="startDate">Start Month</label>
+            <input id="startDate" type="month" />
+          </div>
+
+          <div class="filter-group">
+            <label for="endDate">End Month</label>
+            <input id="endDate" type="month" />
+          </div>
+
+          <div class="filter-group">
+            <label for="categoryFilter">Category</label>
+            <select id="categoryFilter"></select>
+          </div>
+
+          <div class="filter-group">
+            <label for="rangePreset">Range Preset</label>
+            <select id="rangePreset">
+              <option value="custom">Custom</option>
+              <option value="3m">Last 3 months</option>
+              <option value="6m">Last 6 months</option>
+              <option value="all">All available</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="action-row" id="actionRow" aria-label="Quick Actions">
+          <button class="action-btn secondary" id="resetButton" type="button">Reset Filters</button>
+          <button class="action-btn" id="exportButton" type="button">Export CSV</button>
+        </section>
+
+        <section class="skeleton-layout" id="loadingState" aria-live="polite" aria-busy="true">
+          <div class="skeleton-row cards-row">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+          <div class="skeleton-row chart-row">
+            <div class="skeleton-chart"></div>
+            <div class="skeleton-chart"></div>
+            <div class="skeleton-chart"></div>
+          </div>
+        </section>
+
+        <section class="state-card hidden" id="errorState">
+          <h2>Unable to load dashboard</h2>
+          <p>Something went wrong while loading analytics data. Please try again.</p>
+          <button id="retryButton" type="button">Retry</button>
+        </section>
+
+        <section class="state-card hidden" id="emptyState">
+          <h2>No data available</h2>
+          <p>Try adjusting the selected date range, category, or search term.</p>
+        </section>
+
+        <section id="dashboardContent" class="hidden" aria-live="polite">
+          <div class="cards-grid">
+            <article class="summary-card">
+              <div class="card-head">
+                <h3>Total Users</h3>
+                <span class="trend-badge" id="usersTrend">0.00%</span>
+              </div>
+              <p id="usersValue">0</p>
+              <small id="usersHint">vs previous period</small>
+            </article>
+            <article class="summary-card">
+              <div class="card-head">
+                <h3>Revenue</h3>
+                <span class="trend-badge" id="revenueTrend">0.00%</span>
+              </div>
+              <p id="revenueValue">$0</p>
+              <small id="revenueHint">vs previous period</small>
+            </article>
+            <article class="summary-card">
+              <div class="card-head">
+                <h3>Sales</h3>
+                <span class="trend-badge" id="salesTrend">0.00%</span>
+              </div>
+              <p id="salesValue">0</p>
+              <small id="salesHint">vs previous period</small>
+            </article>
+            <article class="summary-card">
+              <div class="card-head">
+                <h3>Growth %</h3>
+                <span class="trend-badge" id="growthTrend">0.00%</span>
+              </div>
+              <p id="growthValue">0%</p>
+              <small id="growthHint">vs previous period</small>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <section class="panel" id="linePanel">
+              <div class="panel-head">
+                <h3>Sales Over Time</h3>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="lineChart" aria-label="Sales over time chart"></canvas>
+              </div>
+            </section>
+
+            <section class="panel" id="barPanel">
+              <div class="panel-head">
+                <h3>Category Performance</h3>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="barChart" aria-label="Category performance chart"></canvas>
+              </div>
+            </section>
+
+            <section class="panel" id="piePanel">
+              <div class="panel-head">
+                <h3>User Distribution</h3>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="pieChart" aria-label="User distribution chart"></canvas>
+              </div>
+            </section>
+          </div>
+
+          <div class="bottom-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <h3>Insight Highlights</h3>
+              </div>
+              <ul class="insights-list" id="insightsList"></ul>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h3>Performance Snapshot</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th>Users</th>
+                      <th>Revenue</th>
+                      <th>Sales</th>
+                      <th>Growth</th>
+                    </tr>
+                  </thead>
+                  <tbody id="snapshotBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="reportsView" class="panel app-view hidden" aria-live="polite">
+          <div class="panel-head">
+            <h3>Reports Workspace</h3>
+          </div>
+          <p class="view-copy">Generate clean summaries and share them with your team in one click.</p>
+          <div class="view-actions">
+            <button class="action-btn" id="generateReportBtn" type="button">Generate Monthly Report</button>
+            <button class="action-btn secondary" id="emailReportBtn" type="button">Schedule Email Summary</button>
+          </div>
+          <ul class="simple-list">
+            <li>Executive Summary - Revenue and growth trajectory</li>
+            <li>Channel Summary - Category and segment performance</li>
+            <li>Team Summary - Highlights prepared for stakeholders</li>
+          </ul>
+        </section>
+
+        <section id="analyticsView" class="panel app-view hidden" aria-live="polite">
+          <div class="panel-head">
+            <h3>Analytics Playground</h3>
+          </div>
+          <p class="view-copy">Run quick calculations from the current dashboard data without backend logic.</p>
+          <div class="slider-row">
+            <label for="forecastRange">Forecast uplift: <strong id="forecastValue">8%</strong></label>
+            <input id="forecastRange" type="range" min="0" max="30" value="8" />
+          </div>
+          <div class="panel-metric" id="forecastResult">Projected revenue impact will appear after dashboard data loads.</div>
+          <div class="view-actions">
+            <button class="action-btn" id="forecastApplyBtn" type="button">Apply Projection</button>
+          </div>
+        </section>
+
+        <section id="settingsView" class="panel app-view hidden" aria-live="polite">
+          <div class="panel-head">
+            <h3>Preference Settings</h3>
+          </div>
+          <p class="view-copy">Customize how your dashboard feels while keeping the experience lightweight.</p>
+          <div class="toggle-grid">
+            <button class="action-btn secondary" id="compactModeBtn" type="button">Toggle Compact Mode</button>
+            <button class="action-btn secondary" id="motionModeBtn" type="button">Toggle Reduced Motion</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script type="module" src="./script.js"></script>
+</body>
+</html>
